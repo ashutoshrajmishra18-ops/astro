@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AstroSoul</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:radial-gradient(circle at top,#1b1b3a,#0d0d25);
+color:white;
+overflow:hidden;
+}
+
+/* Stars background */
+body::before{
+content:"";
+position:absolute;
+width:200%;
+height:200%;
+background-image:radial-gradient(white 1px,transparent 1px);
+background-size:35px 35px;
+opacity:0.08;
+animation:move 80s linear infinite;
+}
+@keyframes move{
+from{transform:translate(0,0);}
+to{transform:translate(-600px,-600px);}
+}
+
+.app{
+width:420px;
+height:700px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(25px);
+border-radius:25px;
+display:flex;
+flex-direction:column;
+overflow:hidden;
+box-shadow:0 0 40px rgba(0,0,0,0.6);
+z-index:2;
+}
+
+.header{
+padding:20px;
+text-align:center;
+font-size:22px;
+font-weight:bold;
+background:rgba(0,0,0,0.3);
+letter-spacing:1px;
+}
+
+.chat{
+flex:1;
+padding:15px;
+overflow-y:auto;
+display:flex;
+flex-direction:column;
+}
+
+.message{
+padding:12px 15px;
+border-radius:18px;
+margin-bottom:15px;
+max-width:80%;
+animation:fadeIn 0.3s ease;
+}
+
+.user{
+background:#6c5ce7;
+align-self:flex-end;
+}
+
+.bot{
+background:rgba(255,255,255,0.1);
+align-self:flex-start;
+}
+
+.input-area{
+display:flex;
+padding:15px;
+background:rgba(0,0,0,0.3);
+}
+
+input{
+flex:1;
+padding:12px;
+border-radius:30px;
+border:none;
+outline:none;
+}
+
+button{
+margin-left:10px;
+padding:12px 18px;
+border:none;
+border-radius:30px;
+background:#fdcb6e;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+background:#e17055;
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(10px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+<div class="header">🔮 AstroSoul</div>
+<div class="chat" id="chat"></div>
+
+<div class="input-area">
+<input type="text" id="input" placeholder="Type here...">
+<button onclick="handleInput()">Send</button>
+</div>
+</div>
+
+<script>
+
+const chat = document.getElementById("chat");
+let step = 0;
+let userData = {};
+
+function addMessage(text,type){
+const msg = document.createElement("div");
+msg.classList.add("message",type);
+msg.innerHTML = text;
+chat.appendChild(msg);
+chat.scrollTop = chat.scrollHeight;
+}
+
+function zodiacSign(day,month){
+if((month==3 && day>=21)||(month==4 && day<=19)) return "Aries ♈";
+if((month==4 && day>=20)||(month==5 && day<=20)) return "Taurus ♉";
+if((month==5 && day>=21)||(month==6 && day<=20)) return "Gemini ♊";
+if((month==6 && day>=21)||(month==7 && day<=22)) return "Cancer ♋";
+if((month==7 && day>=23)||(month==8 && day<=22)) return "Leo ♌";
+if((month==8 && day>=23)||(month==9 && day<=22)) return "Virgo ♍";
+if((month==9 && day>=23)||(month==10 && day<=22)) return "Libra ♎";
+if((month==10 && day>=23)||(month==11 && day<=21)) return "Scorpio ♏";
+if((month==11 && day>=22)||(month==12 && day<=21)) return "Sagittarius ♐";
+if((month==12 && day>=22)||(month==1 && day<=19)) return "Capricorn ♑";
+if((month==1 && day>=20)||(month==2 && day<=18)) return "Aquarius ♒";
+return "Pisces ♓";
+}
+
+function handleInput(){
+const input = document.getElementById("input");
+const text = input.value.trim();
+if(text==="") return;
+
+addMessage(text,"user");
+input.value="";
+
+if(step===0){
+userData.name = text;
+setTimeout(()=>{
+addMessage("Nice to meet you "+userData.name+" 🌙<br>Tell me your Date of Birth (DD-MM-YYYY)","bot");
+},500);
+step++;
+}
+else if(step===1){
+const parts = text.split("-");
+if(parts.length!==3){
+addMessage("Please enter DOB in DD-MM-YYYY format.","bot");
+return;
+}
+userData.day = parseInt(parts[0]);
+userData.month = parseInt(parts[1]);
+userData.year = parseInt(parts[2]);
+
+userData.zodiac = zodiacSign(userData.day,userData.month);
+
+setTimeout(()=>{
+addMessage("Your zodiac sign is <b>"+userData.zodiac+"</b> ✨<br>Now tell me what is worrying you? Love, career, money or something else?","bot");
+},800);
+step++;
+}
+else{
+givePrediction(text);
+}
+}
+
+function givePrediction(problem){
+
+problem = problem.toLowerCase();
+let response;
+
+if(problem.includes("love")){
+response = "As a "+userData.zodiac+", you seek emotional depth. Right now Venus energy suggests patience. Someone genuine may enter your life soon.";
+}
+else if(problem.includes("career") || problem.includes("job")){
+response = "Being "+userData.zodiac+", you naturally have leadership qualities. Jupiter supports career growth. Focus on consistency.";
+}
+else if(problem.includes("money")){
+response = userData.zodiac+" energy shows financial stability improving slowly. Avoid risky decisions this month.";
+}
+else{
+response = "As a "+userData.zodiac+", you are in a transformation phase. Trust your intuition and avoid impulsive choices.";
+}
+
+setTimeout(()=>{
+addMessage("<strong>🌟 Cosmic Insight:</strong><br>"+response+
+"<br><br><strong>✨ Advice:</strong><br>Stay calm and take practical action."+
+"<br><br><strong>🪐 Remedy:</strong><br>Meditate daily and practice gratitude.","bot");
+},1000);
+}
+
+addMessage("Welcome to AstroSoul 🔮<br>What is your name?","bot");
+
+</script>
+
+</body>
+</html>
